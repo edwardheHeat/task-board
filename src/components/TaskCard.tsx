@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { Task } from '../types'
 
 interface Props {
   task: Task
+  onDelete: (taskId: string) => void
 }
 
 const priorityStyles = {
@@ -21,9 +23,9 @@ function getDueDateIndicator(due_date: string) {
 
   const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
 
-  if (diffDays < 0)  return { label: 'Overdue',   style: 'bg-red-950 text-red-400 border border-red-800' }
-  if (diffDays === 0) return { label: 'Due today', style: 'bg-orange-950 text-orange-400 border border-orange-800' }
-  if (diffDays <= 3) return { label: `Due in ${diffDays}d`, style: 'bg-yellow-950 text-yellow-400 border border-yellow-800' }
+  if (diffDays < 0)   return { label: 'Overdue',       style: 'bg-red-950 text-red-400 border border-red-800' }
+  if (diffDays === 0) return { label: 'Due today',     style: 'bg-orange-950 text-orange-400 border border-orange-800' }
+  if (diffDays <= 3)  return { label: `Due in ${diffDays}d`, style: 'bg-yellow-950 text-yellow-400 border border-yellow-800' }
 
   return {
     label: new Date(due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
@@ -31,7 +33,9 @@ function getDueDateIndicator(due_date: string) {
   }
 }
 
-export function TaskCard({ task }: Props) {
+export function TaskCard({ task, onDelete }: Props) {
+  const [hovered, setHovered] = useState(false)
+
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id
   })
@@ -49,11 +53,24 @@ export function TaskCard({ task }: Props) {
       style={style}
       {...attributes}
       {...listeners}
-      className={`bg-gray-900 border border-gray-800 rounded-lg p-3 cursor-grab active:cursor-grabbing transition-shadow ${
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={`relative bg-gray-900 border border-gray-800 rounded-lg p-3 cursor-grab active:cursor-grabbing transition-shadow ${
         isDragging ? 'shadow-2xl shadow-black/50 opacity-50' : 'hover:border-gray-700'
       }`}
     >
-      <p className="text-sm text-gray-100 font-medium">{task.title}</p>
+      {/* Delete button */}
+      {hovered && !isDragging && (
+        <button
+          onPointerDown={e => e.stopPropagation()}
+          onClick={e => { e.stopPropagation(); onDelete(task.id) }}
+          className="absolute top-2 right-2 w-5 h-5 flex items-center justify-center rounded text-gray-600 hover:text-red-400 hover:bg-red-950 transition-colors text-xs"
+        >
+          ✕
+        </button>
+      )}
+
+      <p className="text-sm text-gray-100 font-medium pr-5">{task.title}</p>
 
       {task.description && (
         <p className="text-xs text-gray-500 mt-1 line-clamp-2">{task.description}</p>

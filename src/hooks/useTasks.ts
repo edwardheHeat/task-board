@@ -67,5 +67,20 @@ export function useTasks(session: Session) {
     fetchTasks()
   }, [session])
 
-  return { tasks, loading, error, createTask, updateTaskStatus }
+  const deleteTask = async (taskId: string) => {
+    setTasks(prev => prev.filter(t => t.id !== taskId))
+
+    const { error } = await supabase
+      .from('tasks')
+      .delete()
+      .eq('id', taskId)
+
+    if (error) {
+      setError(error.message)
+      fetchTasks() // revert on error
+    }
+  }
+
+  return { tasks, loading, error, createTask, updateTaskStatus, deleteTask }
 }
+

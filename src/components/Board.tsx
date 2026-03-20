@@ -12,7 +12,7 @@ interface Props {
 }
 
 export function Board({ session }: Props) {
-  const { tasks, loading, error, createTask, updateTaskStatus } = useTasks(session)
+  const { tasks, loading, error, createTask, updateTaskStatus, deleteTask } = useTasks(session)
   const [modalStatus, setModalStatus]   = useState<Status | null>(null)
   const [search, setSearch]             = useState('')
   const [priority, setPriority]         = useState<Priority | 'all'>('all')
@@ -104,12 +104,13 @@ export function Board({ session }: Props) {
       <DndContext onDragEnd={handleDragEnd} collisionDetection={closestCorners}>
         <div className="flex gap-4 p-8 overflow-x-auto flex-1">
           {COLUMNS.map(col => (
-            <Column
-              key={col.id}
-              column={col}
-              tasks={filteredTasks.filter(t => t.status === col.id)}
-              onAddTask={(status) => setModalStatus(status)}
-            />
+          <Column
+            key={col.id}
+            column={col}
+            tasks={filteredTasks.filter(t => t.status === col.id)}
+            onAddTask={(status) => setModalStatus(status)}
+            onDelete={deleteTask}
+          />
           ))}
         </div>
       </DndContext>
