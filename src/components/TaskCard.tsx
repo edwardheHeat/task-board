@@ -1,0 +1,75 @@
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import type { Task } from '../types'
+
+interface Props {
+  task: Task
+}
+
+const priorityStyles = {
+  low:    'bg-gray-800 text-gray-400',
+  normal: 'bg-blue-950 text-blue-400',
+  high:   'bg-red-950 text-red-400',
+}
+
+function getDueDateIndicator(due_date: string) {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+
+  const due = new Date(due_date)
+  due.setHours(0, 0, 0, 0)
+
+  const diffDays = Math.ceil((due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
+
+  if (diffDays < 0)  return { label: 'Overdue',   style: 'bg-red-950 text-red-400 border border-red-800' }
+  if (diffDays === 0) return { label: 'Due today', style: 'bg-orange-950 text-orange-400 border border-orange-800' }
+  if (diffDays <= 3) return { label: `Due in ${diffDays}d`, style: 'bg-yellow-950 text-yellow-400 border border-yellow-800' }
+
+  return {
+    label: new Date(due_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    style: 'bg-gray-800 text-gray-500 border border-gray-700'
+  }
+}
+
+export function TaskCard({ task }: Props) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id
+  })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  }
+
+  const dueDateInfo = task.due_date ? getDueDateIndicator(task.due_date) : null
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      {...listeners}
+      className={`bg-gray-900 border border-gray-800 rounded-lg p-3 cursor-grab active:cursor-grabbing transition-shadow ${
+        isDragging ? 'shadow-2xl shadow-black/50 opacity-50' : 'hover:border-gray-700'
+      }`}
+    >
+      <p className="text-sm text-gray-100 font-medium">{task.title}</p>
+
+      {task.description && (
+        <p className="text-xs text-gray-500 mt-1 line-clamp-2">{task.description}</p>
+      )}
+
+      <div className="flex items-center gap-2 mt-2 flex-wrap">
+        <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${priorityStyles[task.priority]}`}>
+          {task.priority}
+        </span>
+
+        {dueDateInfo && (
+          <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${dueDateInfo.style}`}>
+            {dueDateInfo.label}
+          </span>
+        )}
+      </div>
+    </div>
+  )
+}
