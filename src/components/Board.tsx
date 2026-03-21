@@ -113,7 +113,8 @@ export function Board({ session }: Props) {
             tasks={filteredTasks.filter(t => t.status === col.id)}
             onAddTask={(status) => setModalStatus(status)}
             onDelete={deleteTask}
-            onClick={(task) => setSelectedTask(task)}
+            onClick={(task) => {console.log('Task clicked:', task)
+               setSelectedTask(task)}}
           />
           ))}
         </div>
