@@ -27,6 +27,8 @@ export function useComments(taskId: string, session: Session) {
       .eq('task_id', taskId)
       .order('created_at', { ascending: true })
 
+    console.log('Comments result:', data, error)
+    
     if (error) setError(error.message)
     else setComments(data as Comment[])
     setLoading(false)
