@@ -1,20 +1,15 @@
 import { useState } from 'react'
 import type { Status, Priority } from '../types'
-import type { Label } from '../types'
-import { LabelPicker } from './LabelPicker'
 
 interface Props {
   initialStatus: Status
-  labels: Label[]
   onClose: () => void
-  onCreateLabel: (name: string, color: string) => Promise<Label>
   onSubmit: (data: {
     title: string
     description: string
     priority: Priority
     due_date: string
     status: Status
-    labelIds: string[]
   }) => void
 }
 
@@ -24,31 +19,19 @@ const priorityOptions: { value: Priority; label: string; color: string }[] = [
   { value: 'high',   label: 'High',   color: 'text-red-400'  },
 ]
 
-export function TaskModal({ initialStatus, labels, onClose, onCreateLabel, onSubmit }: Props) {
+export function TaskModal({ initialStatus, onClose, onSubmit }: Props) {
   const [title, setTitle]             = useState('')
   const [description, setDescription] = useState('')
   const [priority, setPriority]       = useState<Priority>('normal')
   const [due_date, setDueDate]        = useState('')
   const [error, setError]             = useState('')
-  const [selectedLabelIds, setSelectedLabelIds] = useState<string[]>([])
-
-  const toggleLabel = (labelId: string) => {
-    setSelectedLabelIds(prev =>
-      prev.includes(labelId) ? prev.filter(id => id !== labelId) : [...prev, labelId]
-    )
-  }
-
-  const handleCreateLabel = async (name: string, color: string) => {
-    const label = await onCreateLabel(name, color)
-    if (label) setSelectedLabelIds(prev => [...prev, label.id])
-  }
 
   const handleSubmit = () => {
     if (!title.trim()) {
       setError('Title is required')
       return
     }
-    onSubmit({ title: title.trim(), description, priority, due_date, status: initialStatus, labelIds: selectedLabelIds })
+    onSubmit({ title: title.trim(), description, priority, due_date, status: initialStatus })
     onClose()
   }
 

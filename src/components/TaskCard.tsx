@@ -78,19 +78,6 @@ export function TaskCard({ task, onDelete, onClick }: Props) {
         <p className="text-xs text-gray-500 mt-1 line-clamp-2">{task.description}</p>
       )}
 
-      {task.labels && task.labels.length > 0 && (
-        <div className="flex flex-wrap gap-1 mt-2">
-          {task.labels.map(label => (
-            <span
-              key={label.id}
-              className={`text-xs px-1.5 py-0.5 rounded-full text-white font-medium ${label.color}`}
-            >
-              {label.name}
-            </span>
-          ))}
-        </div>
-      )}
-
       <div className="flex items-center gap-2 mt-2 flex-wrap">
         <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${priorityStyles[task.priority]}`}>
           {task.priority}
