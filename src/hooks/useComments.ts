@@ -17,6 +17,10 @@ export function useComments(taskId: string, session: Session) {
 
   const fetchComments = async () => {
     setLoading(true)
+
+    console.log('Fetching comments for task:', taskId)
+    console.log('Session user:', session.user.id)
+
     const { data, error } = await supabase
       .from('comments')
       .select('*')
