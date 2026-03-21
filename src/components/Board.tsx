@@ -8,6 +8,7 @@ import { TaskModal } from './TaskModal'
 import { FilterBar } from './FilterBar'
 import { TaskDetailPanel } from './TaskDetailPanel'
 import type { Task } from '../types'
+import { useLabels } from '../hooks/useLabels'
 
 interface Props {
   session: Session
@@ -19,6 +20,7 @@ export function Board({ session }: Props) {
   const [search, setSearch]             = useState('')
   const [priority, setPriority]         = useState<Priority | 'all'>('all')
   const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const { labels, createLabel } = useLabels(session)
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -123,9 +125,11 @@ export function Board({ session }: Props) {
       {modalStatus && (
         <TaskModal
           initialStatus={modalStatus}
+          labels={labels}
           onClose={() => setModalStatus(null)}
-          onSubmit={({ title, description, priority, due_date, status }) =>
-            createTask(title, status, description, priority, due_date)
+          onCreateLabel={createLabel}
+          onSubmit={({ title, description, priority, due_date, status, labelIds }) =>
+            createTask(title, status, description, priority, due_date, labelIds)
           }
         />
       )}

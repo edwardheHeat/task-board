@@ -10,24 +10,38 @@ export function useTasks(session: Session) {
 
   // Fetch all tasks for the current user
   const fetchTasks = async () => {
-    setLoading(true)
-    const { data, error } = await supabase
-      .from('tasks')
-      .select('*')
-      .order('created_at', { ascending: true })
+  setLoading(true)
+  const { data, error } = await supabase
+    .from('tasks')
+    .select(`
+      *,
+      task_labels (
+        label_id,
+        labels (*)
+      )
+    `)
+    .order('created_at', { ascending: true })
 
-    if (error) setError(error.message)
-    else setTasks(data as Task[])
-    setLoading(false)
+  if (error) {
+    setError(error.message)
+  } else {
+    const tasksWithLabels = data.map((task: any) => ({
+      ...task,
+      labels: task.task_labels?.map((tl: any) => tl.labels) ?? []
+    }))
+    setTasks(tasksWithLabels as Task[])
   }
+  setLoading(false)
+}
 
   // Create a new task
-  const createTask = async (
+const createTask = async (
   title: string,
   status: Status,
   description?: string,
   priority?: Priority,
-  due_date?: string
+  due_date?: string,
+  labelIds?: string[]
 ) => {
   const { data, error } = await supabase
     .from('tasks')
@@ -42,8 +56,19 @@ export function useTasks(session: Session) {
     .select()
     .single()
 
-  if (error) setError(error.message)
-  else setTasks(prev => [...prev, data as Task])
+  if (error) {
+    setError(error.message)
+    return
+  }
+
+  // Attach labels if any
+  if (labelIds && labelIds.length > 0) {
+    await supabase.from('task_labels').insert(
+      labelIds.map(label_id => ({ task_id: data.id, label_id }))
+    )
+  }
+
+  await fetchTasks() // Refetch to get labels included
 }
 
   // Update task status (called after drag and drop)
