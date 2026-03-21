@@ -8,6 +8,7 @@ interface Props {
   tasks: Task[]
   onAddTask: (status: Status) => void
   onDelete: (taskId: string) => void
+  onClick: (task: Task) => void
 }
 
 const columnColors: Record<Status, string> = {
@@ -24,7 +25,7 @@ const columnDots: Record<Status, string> = {
   done:        'bg-green-400',
 }
 
-export function Column({ column, tasks, onAddTask, onDelete }: Props) {
+export function Column({ column, tasks, onAddTask, onDelete, onClick }: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
 
   return (
@@ -51,7 +52,7 @@ export function Column({ column, tasks, onAddTask, onDelete }: Props) {
       >
         <SortableContext items={tasks.map(t => t.id)} strategy={verticalListSortingStrategy}>
           {tasks.map(task => (
-            <TaskCard key={task.id} task={task} onDelete={onDelete} />
+            <TaskCard key={task.id} task={task} onDelete={onDelete} onClick={onClick} />
           ))}
         </SortableContext>
 

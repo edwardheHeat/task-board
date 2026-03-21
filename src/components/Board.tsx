@@ -6,6 +6,8 @@ import { useTasks } from '../hooks/useTasks'
 import { Column } from './Column'
 import { TaskModal } from './TaskModal'
 import { FilterBar } from './FilterBar'
+import { TaskDetailPanel } from './TaskDetailPanel'
+import type { Task } from '../types'
 
 interface Props {
   session: Session
@@ -16,6 +18,7 @@ export function Board({ session }: Props) {
   const [modalStatus, setModalStatus]   = useState<Status | null>(null)
   const [search, setSearch]             = useState('')
   const [priority, setPriority]         = useState<Priority | 'all'>('all')
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event
@@ -110,6 +113,7 @@ export function Board({ session }: Props) {
             tasks={filteredTasks.filter(t => t.status === col.id)}
             onAddTask={(status) => setModalStatus(status)}
             onDelete={deleteTask}
+            onClick={(task) => setSelectedTask(task)}
           />
           ))}
         </div>
@@ -123,6 +127,15 @@ export function Board({ session }: Props) {
           onSubmit={({ title, description, priority, due_date, status }) =>
             createTask(title, status, description, priority, due_date)
           }
+        />
+      )}
+
+      {/* Task detail panel */}
+      {selectedTask && (
+        <TaskDetailPanel
+          task={selectedTask}
+          session={session}
+          onClose={() => setSelectedTask(null)}
         />
       )}
     </div>

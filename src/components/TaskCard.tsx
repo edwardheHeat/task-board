@@ -6,6 +6,7 @@ import type { Task } from '../types'
 interface Props {
   task: Task
   onDelete: (taskId: string) => void
+  onClick: (task: Task) => void
 }
 
 const priorityStyles = {
@@ -33,7 +34,7 @@ function getDueDateIndicator(due_date: string) {
   }
 }
 
-export function TaskCard({ task, onDelete }: Props) {
+export function TaskCard({ task, onDelete, onClick }: Props) {
   const [hovered, setHovered] = useState(false)
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -55,6 +56,7 @@ export function TaskCard({ task, onDelete }: Props) {
       {...listeners}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onClick={() => onClick(task)}
       className={`relative bg-gray-900 border border-gray-800 rounded-lg p-3 cursor-grab active:cursor-grabbing transition-shadow ${
         isDragging ? 'shadow-2xl shadow-black/50 opacity-50' : 'hover:border-gray-700'
       }`}
